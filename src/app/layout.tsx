@@ -29,6 +29,11 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
           <nav className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
             <Link href="/" className="flex items-center gap-3">
+              <img
+                src="/camera.png"
+                alt="PhotoStore logo"
+                className="size-8 object-contain"
+              />
               <span className="text-xl font-bold">PhotoStore</span>
             </Link>
 
