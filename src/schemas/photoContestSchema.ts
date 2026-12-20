@@ -14,7 +14,19 @@ export const contestSchema = z
     level: z.enum(listLevels, {error : "Please select your experience level"}),
     category : z.enum(listCategories, {error : "Please select a contest category"}),
     photoTitle : z.string().min(2, "The title is too short"),
-    photoUrl: z.url("Please enter a valid url"),
+    photoUrl: z
+      .url("Please enter a valid url")
+      .refine(
+        (value) => {
+          try {
+            const { protocol } = new URL(value);
+            return protocol === "http:" || protocol === "https:";
+          } catch {
+            return false;
+          }
+        },
+        { message: "URL must start with http:// or https://" }
+      ),
     description: z
       .string()
       .optional(),
@@ -35,5 +47,5 @@ export const contestSchema = z
   }
 );
 
-export type ContestFormValues = z.infer<typeof contestSchema>;
-
+export type ContestFormInput = z.input<typeof contestSchema>;
+export type ContestFormValues = z.output<typeof contestSchema>;

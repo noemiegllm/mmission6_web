@@ -48,7 +48,7 @@ export default function CameraCard({
           </div>
 
           <p className="mt-2 font-semibold text-zinc-600 dark:text-zinc-300">
-            ${camera.price}
+            €{camera.price}
           </p>
         </div>
       </div>

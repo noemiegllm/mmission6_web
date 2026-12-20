@@ -16,7 +16,7 @@ function toSlug(name: string): string {
 const RAW_CAMERAS = [
   {
     id: 1,
-    name: 'Canon EOS R6',
+    name: 'Sony RX1R III',
     price: 2499,
     image:
       'https://apprendre-la-photo.fr/wp-content/uploads/2026/02/Sony-RX1R-III.jpg',
@@ -58,14 +58,14 @@ const RAW_CAMERAS = [
   },
   {
     id: 7,
-    name: 'OM System OM-1',
+    name: 'Fujifilm X100VI Silver',
     price: 2199,
     image:
       'https://img.pccomponentes.com/articles/1098/10982251/1347-camara-compacta-fujifilm-x100vi-402mp-zoom-digital-wifi-nd-interno-plata-b61034ff-2c77-4830-a04f-8d6b6ed658de.jpg',
   },
   {
     id: 8,
-    name: 'Ricoh GR IIIx',
+    name: 'Pentax 17',
     price: 1049,
     image:
       'https://pentax.eu/cdn/shop/files/pentax-17-5.jpg?v=777705029898999996',
@@ -96,5 +96,17 @@ export function getAllCameras(): Camera[] {
 }
 
 export function getCameraBySlug(slug: string): Camera | undefined {
-  return CAMERAS.find((cam) => cam.slug === slug);
+  const trimmed = slug?.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  let normalized = trimmed.toLowerCase();
+  try {
+    normalized = decodeURIComponent(normalized).trim();
+  } catch {
+    return undefined;
+  }
+
+  return CAMERAS.find((cam) => cam.slug === normalized);
 }

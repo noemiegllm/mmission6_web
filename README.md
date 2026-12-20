@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PhotoStore — Cameras & Photo Contest App
 
-## Getting Started
+This is a responsive web application built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **React Hook Form**, **Zod**, and **TanStack Query**, backed by a Next.js **Route Handler** (`/api/contest`). It combines a camera catalog with dynamic `[slug]` routes and an open-call photo contest with schema-driven validation, accessible error feedback, and live updates of submitted entries.
 
-First, run the development server:
+- **Vercel deployment:** https://mission6-ly27w6cfi-noemieguillaume52-3055.vercel.app
+- **Persistence note:** Contest submissions are stored in an **in-memory store** (`src/lib/contest-store.ts`), so data resets when the server restarts or across serverless invocations.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+---
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## AI Usage
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Tools used:** Gemini
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Parts developed with AI:**
 
-## Learn More
+  - Wiring `useMutation` and `useQuery` with `queryClient.invalidateQueries` and form `reset()` so new submissions appear immediately without reloading the page.
+  - Adding loading, error, and empty states to `SubmissionsList`, along with accessible form attributes (`aria-invalid`, `aria-describedby`, `role="alert"`), modal focus restoration (`DetailModal`), and feedback.
+  - Building and refining the CSS (Tailwind CSS v4 `@theme` and dark mode toggle) as well as root error boundaries (`error.tsx`, `not-found.tsx`).
 
-To learn more about Next.js, take a look at the following resources:
+- **Parts written by hand:**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+  - Project folder structure (`src/app/`, `src/components/`, `src/lib/`, `src/schemas/`, `src/services/`) and initial React Hook Form + Zod setup.
+  - Validation rules in `photoContestSchema.ts` (including enums, URL/email checks, copyright/terms literals, and cross-field rules) and API calls in `submissionService.ts`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Prompts Example:**
 
-## Deploy on Vercel
+  1. *"I would like the submission to appear directly on the screen with the others when I submit my form, without the page having to reload."*
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+  2. *"For now, I can submit my form and the submission is saved in the store, but I would like the entries displayed on the screen. Create the get function."*
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Autopsy
+
+Problems Encountered:
+- **Port `3001` vs. Next.js Route Handler:** Initially (in the Vite + `json-server` version), I didn't understand why we had to use port `3001` instead of the frontend port.
+  **Decision made:** When migrating to Next.js 16 App Router, I replaced `json-server` with a Route Handler (`src/app/api/contest/route.ts`) so both frontend and API run on the same app/port.
+- **Zod / React Hook Form type mismatch:** I got TypeScript errors in `ContestForm.tsx` on `acceptsRules` / `acceptsTerms` (`false` not assignable to `true`) and `handleSubmit(onSubmit)` because Zod's `input` type and `output` type differed.
+  **Decision made:** I exported both `ContestFormInput` (`z.input`) and `ContestFormValues` (`z.output`) and typed `useForm<ContestFormInput, unknown, ContestFormValues>` properly.
+- **In-memory persistence on `/api/contest`:** Submissions are not persisted in a database.
+  **Decision made:** Kept an in-memory store for the M6 scope and documented this limitation clearly in the README.

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import type { ContestFormValues } from '@/schemas/photoContestSchema';
 
 export type SubmissionItem = ContestFormValues & {
@@ -14,8 +14,13 @@ type SubmissionModalProps = {
 };
 
 export function DetailModal({ submission, onClose }: SubmissionModalProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!submission) return;
+
+    const previousFocus = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
@@ -24,7 +29,10 @@ export function DetailModal({ submission, onClose }: SubmissionModalProps) {
     }
 
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      previousFocus?.focus();
+    };
   }, [submission, onClose]);
 
   if (!submission) return null;
@@ -56,6 +64,7 @@ export function DetailModal({ submission, onClose }: SubmissionModalProps) {
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Close modal"

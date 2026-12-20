@@ -3,6 +3,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  type ContestFormInput,
   type ContestFormValues,
   contestSchema,
   listCategories,
@@ -10,6 +11,7 @@ import {
 } from '@/schemas/photoContestSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createSubmission } from '@/services/submissionService';
+import {ApiError} from '@/services/submissionService';
 
 const fieldClasses =
   'mt-2 w-full rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-amber-500 dark:border-zinc-800 dark:bg-[#0f1116] dark:text-zinc-100 dark:focus:border-amber-500';
@@ -47,8 +49,8 @@ export function ContestForm() {
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm({
-    resolver: zodResolver(contestSchema),
+  } = useForm<ContestFormInput>({
+    resolver: zodResolver(contestSchema) as never,
     defaultValues: {
       name: '',
       surname: '',
@@ -59,8 +61,8 @@ export function ContestForm() {
       photoTitle: '',
       photoUrl: '',
       description: '',
-      acceptsRules: false as unknown as true,
-      acceptsTerms: false as unknown as true,
+      acceptsRules: false,
+      acceptsTerms: false,
     },
   });
 
@@ -72,8 +74,8 @@ export function ContestForm() {
     },
   });
 
-  function onSubmit(data: ContestFormValues) {
-    mutation.mutate(data);
+  function onSubmit(data: ContestFormInput) {
+    mutation.mutate(data as ContestFormValues);
   }
 
   const isBusy = isSubmitting || mutation.isPending;
@@ -318,13 +320,17 @@ export function ContestForm() {
           Entry submitted successfully!
         </p>
       )}
-      {mutation.isError && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm font-medium text-red-400"
-        >
-          Failed to submit entry. Please try again.
-        </p>
+      
+      {mutation.error instanceof ApiError && mutation.error.issues && (
+        <ul className="space-y-1 text-xs text-red-300">
+          {Object.entries(mutation.error.issues).flatMap(([field, messages]) =>
+            (messages ?? []).map((msg, i) => (
+              <li key={`${field}-${i}`}>
+                <strong>{field}</strong> : {msg}
+              </li>
+            ))
+          )}
+        </ul>
       )}
     </form>
   );
