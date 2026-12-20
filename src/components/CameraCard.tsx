@@ -17,13 +17,16 @@ export default function CameraCard({
   onAddToCart,
 }: CameraCardProps) {
   return (
-    <article className="flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
+    <article className="group flex flex-col justify-between overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
       <div>
-        <Link href={`/shop/${camera.slug}`} className="block">
+        <Link
+          href={`/shop/${camera.slug}`}
+          className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-zinc-100 p-4 dark:bg-zinc-800/70"
+        >
           <img
             src={camera.image}
             alt={camera.name}
-            className="h-48 w-full object-cover"
+            className="max-h-full max-w-full object-contain object-center transition-transform duration-300 group-hover:scale-[1.03]"
           />
         </Link>
 
@@ -54,7 +57,7 @@ export default function CameraCard({
         <button
           type="button"
           onClick={onAddToCart}
-          className="w-full cursor-pointer rounded-lg bg-brand py-2 font-semibold text-white hover:bg-brand-dark active:scale-95 active:bg-amber-700"
+          className="w-full cursor-pointer rounded-lg bg-brand py-2 font-semibold text-white transition hover:bg-brand-dark active:scale-95 active:bg-amber-700"
         >
           Add to cart
         </button>
