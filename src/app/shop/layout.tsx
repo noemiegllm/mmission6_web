@@ -14,14 +14,6 @@ export default function ShopLayout({
           </p>
           <h1 className="text-3xl font-bold">Camera Shop</h1>
         </div>
-        <div className="flex gap-4 text-sm">
-          <Link href="/shop" className="hover:underline">
-            All cameras
-          </Link>
-          <Link href="/contest" className="hover:underline">
-            Photo contest
-          </Link>
-        </div>
       </div>
       {children}
     </div>

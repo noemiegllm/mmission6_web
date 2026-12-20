@@ -1,6 +1,7 @@
 import QueryProvider from '@/components/QueryProvider';
 import { ContestForm } from '@/components/ContestForm';
 import { SubmissionsList } from '@/components/SubmissionsList';
+import Link from 'next/link';
 
 export const dynamic = 'force-dynamic';
 
